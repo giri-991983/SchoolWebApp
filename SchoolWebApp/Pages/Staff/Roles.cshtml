@@ -1,0 +1,111 @@
+@page
+@model SchoolWebApp.Pages.Staff.RolesModel
+@{
+    ViewData["Title"] = "Manage Staff Roles";
+    ViewData["Subtitle"] = "Staff roles for each institution and access level";
+    ViewData["Icon"] = "ri-shield-user-line";
+}
+
+@section VendorStyles
+{
+    <link rel="stylesheet" href="~/vendor/libs/datatables-bs5/datatables.bootstrap5.dist.css">
+    <link rel="stylesheet" href="~/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.dist.css">
+    <link rel="stylesheet" href="~/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.dist.css">
+    <link rel="stylesheet" href="~/vendor/libs/sweetalert2/sweetalert2.dist.css" />
+    <link rel="stylesheet" href="~/vendor/libs/&#64;form-validation/form-validation.dist.css" />
+}
+
+@section VendorScripts {
+    <script src="~/vendor/libs/moment/moment.dist.js"></script>
+    <script src="~/vendor/libs/datatables-bs5/datatables-bootstrap5.dist.js"></script>
+    <script src="~/vendor/libs/sweetalert2/sweetalert2.dist.js"></script>
+    <script src="~/vendor/libs/&#64;form-validation/popular.dist.js"></script>
+    <script src="~/vendor/libs/&#64;form-validation/bootstrap5.dist.js"></script>
+    <script src="~/vendor/libs/&#64;form-validation/auto-focus.dist.js"></script>
+}
+
+@section PageScripts
+{
+    <script src="~/code_js/staffcommon.js"></script>
+    <script src="~/code_js/managestaffroles.js"></script>
+}
+
+@Html.AntiForgeryToken()
+
+<div class="card">
+    <div class="card-datatable table-responsive">
+        <div class="container-fluid sc-filter-bar">
+            <form id="staffRoleFilterForm">
+                <div class="row g-3 align-items-center">
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <select name="InstitutionID" id="InstitutionID" class="form-select">
+                                @await Component.InvokeAsync("Master", new { viewname = "Institutions" })
+                            </select>
+                            <label for="InstitutionID">Institution</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <select name="UserRoleID" id="UserRoleID" class="form-select">
+                                <option value="0">All access levels</option>
+                                @foreach (var level in Model.AccessLevels)
+                                {
+                                    <option value="@level.UserRoleID">@level.RoleName</option>
+                                }
+                            </select>
+                            <label for="UserRoleID">Access Level</label>
+                        </div>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-center">
+                        <button type="submit" class="btn btn-primary w-100 sc-filter-btn"><i class="ri-search-line me-1"></i>Get</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div id="StaffRolesContainer"></div>
+    </div>
+</div>
+
+<!-- Add / edit staff role -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="staffRoleOffcanvas" aria-labelledby="staffRoleOffcanvasLabel">
+    <div class="offcanvas-header border-bottom">
+        <h5 class="offcanvas-title" id="staffRoleOffcanvasLabel">Add Staff Role</h5>
+        <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body mx-0 flex-grow-0">
+        <form id="staffRoleForm" autocomplete="off">
+            <input type="hidden" name="staffRoleId" id="RoleStaffRoleID" value="0" />
+            <input type="hidden" name="institutionId" id="RoleInstitutionID" />
+
+            <div class="mb-5">
+                <small class="text-muted d-block">Institution</small>
+                <span class="fw-medium" id="RoleInstitutionName"></span>
+            </div>
+
+            <div class="form-floating form-floating-outline mb-5">
+                <select name="userRoleId" id="RoleUserRoleID" class="form-select">
+                    <option value="">Select Access Level</option>
+                    @foreach (var level in Model.AccessLevels)
+                    {
+                        <option value="@level.UserRoleID">@level.RoleName</option>
+                    }
+                </select>
+                <label for="RoleUserRoleID">Access Level</label>
+            </div>
+
+            <div class="form-floating form-floating-outline mb-5">
+                <input type="text" name="roleName" id="RoleName" class="form-control" maxlength="100" placeholder="Role Name" />
+                <label for="RoleName">Role Name</label>
+            </div>
+
+            <div class="form-check form-switch mb-5 d-none" id="RoleActiveWrap">
+                <input class="form-check-input" type="checkbox" name="isActive" id="RoleIsActive" value="true" checked />
+                <label class="form-check-label" for="RoleIsActive">Active</label>
+            </div>
+
+            <button type="submit" class="btn btn-primary me-3">Save</button>
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="offcanvas">Cancel</button>
+        </form>
+    </div>
+</div>

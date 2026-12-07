@@ -1,0 +1,50 @@
+@page
+@model SchoolWebApp.Pages.Staff.CodeSettingsModel
+@{
+    ViewData["Title"] = "Staff Code Settings";
+    ViewData["Subtitle"] = "Prefix used to generate staff codes for each staff role";
+    ViewData["Icon"] = "ri-hashtag";
+}
+
+@section VendorStyles
+{
+    <link rel="stylesheet" href="~/vendor/libs/sweetalert2/sweetalert2.dist.css" />
+    <link rel="stylesheet" href="~/vendor/libs/&#64;form-validation/form-validation.dist.css" />
+}
+
+@section VendorScripts {
+    <script src="~/vendor/libs/sweetalert2/sweetalert2.dist.js"></script>
+    <script src="~/vendor/libs/&#64;form-validation/popular.dist.js"></script>
+    <script src="~/vendor/libs/&#64;form-validation/bootstrap5.dist.js"></script>
+    <script src="~/vendor/libs/&#64;form-validation/auto-focus.dist.js"></script>
+}
+
+@section PageScripts
+{
+    <script src="~/code_js/managestaffcodesettings.js"></script>
+}
+
+@Html.AntiForgeryToken()
+
+<div class="card">
+    <div class="card-datatable table-responsive">
+        <div class="container-fluid sc-filter-bar">
+            <form id="staffCodeFilterForm">
+                <div class="row g-3 align-items-center">
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <select name="InstitutionID" id="InstitutionID" class="form-select">
+                                @await Component.InvokeAsync("Master", new { viewname = "Institutions" })
+                            </select>
+                            <label for="InstitutionID">Institution</label>
+                        </div>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-center">
+                        <button type="submit" class="btn btn-primary w-100 sc-filter-btn"><i class="ri-search-line me-1"></i>Get</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div id="StaffCodeSettingsContainer" class="p-4"></div>
+    </div>
+</div>

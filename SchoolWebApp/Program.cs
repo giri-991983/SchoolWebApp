@@ -25,6 +25,18 @@ builder.Services.AddSession(options =>
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
 options.UseSqlServer(builder.Configuration.GetConnectionString("dbcs")));
+
+// Staff sign-ins are created on the GRR IT SSO server (same as GRRITSchoolPortal).
+builder.Services.AddHttpClient(SchoolWebApp.Services.StaffLoginService.ClientName, client =>
+{
+    var ssoBaseUrl = builder.Configuration["StaffSso:BaseUrl"];
+    if (!string.IsNullOrWhiteSpace(ssoBaseUrl))
+    {
+        client.BaseAddress = new Uri(ssoBaseUrl);
+    }
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+builder.Services.AddScoped<SchoolWebApp.Services.StaffLoginService>();
 // ---- Login: Google sign-in, limited to the emails listed under "AdminEmails" ----
 var adminEmails = AdminAuth.GetAdminEmails(builder.Configuration);
 var googleClientId = builder.Configuration["Authentication:Google:ClientId"];

@@ -1,0 +1,250 @@
+@page
+@model SchoolWebApp.Pages.Staff.IndexModel
+@{
+    ViewData["Title"] = "Staff Details";
+    ViewData["Subtitle"] = "Teaching and non-teaching staff of an institution";
+    ViewData["Icon"] = "ri-team-line";
+}
+
+@section VendorStyles
+{
+    <link rel="stylesheet" href="~/vendor/libs/datatables-bs5/datatables.bootstrap5.dist.css">
+    <link rel="stylesheet" href="~/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.dist.css">
+    <link rel="stylesheet" href="~/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.dist.css">
+    <link rel="stylesheet" href="~/vendor/libs/flatpickr/flatpickr.dist.css" />
+    <link rel="stylesheet" href="~/vendor/libs/sweetalert2/sweetalert2.dist.css" />
+    <link rel="stylesheet" href="~/vendor/libs/&#64;form-validation/form-validation.dist.css" />
+}
+
+@section VendorScripts {
+    <script src="~/vendor/libs/moment/moment.dist.js"></script>
+    <script src="~/vendor/libs/datatables-bs5/datatables-bootstrap5.dist.js"></script>
+    <script src="~/vendor/libs/flatpickr/flatpickr.dist.js"></script>
+    <script src="~/vendor/libs/sweetalert2/sweetalert2.dist.js"></script>
+    <script src="~/vendor/libs/&#64;form-validation/popular.dist.js"></script>
+    <script src="~/vendor/libs/&#64;form-validation/bootstrap5.dist.js"></script>
+    <script src="~/vendor/libs/&#64;form-validation/auto-focus.dist.js"></script>
+}
+
+@section PageScripts
+{
+    <script src="~/code_js/staffcommon.js"></script>
+    <script src="~/code_js/managestaff.js"></script>
+}
+
+@Html.AntiForgeryToken()
+
+<div class="card">
+    <div class="card-datatable table-responsive">
+        <div class="container-fluid sc-filter-bar">
+            <form id="staffFilterForm">
+                <div class="row g-3 align-items-center">
+                    <div class="col-md-3">
+                        <div class="form-floating form-floating-outline">
+                            <select name="InstitutionID" id="InstitutionID" class="form-select">
+                                @await Component.InvokeAsync("Master", new { viewname = "Institutions" })
+                            </select>
+                            <label for="InstitutionID">Institution</label>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-floating form-floating-outline">
+                            <select name="UserRoleID" id="UserRoleID" class="form-select">
+                                <option value="0">All access levels</option>
+                                @foreach (var level in Model.AccessLevels)
+                                {
+                                    <option value="@level.UserRoleID">@level.RoleName</option>
+                                }
+                            </select>
+                            <label for="UserRoleID">Access Level</label>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-floating form-floating-outline">
+                            <select name="StaffRoleID" id="StaffRoleID" class="form-select" disabled>
+                                <option value="0">All staff roles</option>
+                            </select>
+                            <label for="StaffRoleID">Staff Role</label>
+                        </div>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-center">
+                        <button type="submit" class="btn btn-primary w-100 sc-filter-btn"><i class="ri-search-line me-1"></i>Get</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div id="StaffTableContainer"></div>
+    </div>
+</div>
+
+<!-- Add / edit staff -->
+<div class="modal fade" id="staffModal" tabindex="-1" aria-labelledby="staffModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header border-bottom">
+                <h5 class="modal-title" id="staffModalLabel">Add Staff</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="staffForm" autocomplete="off" novalidate>
+                <div class="modal-body">
+                    <input type="hidden" name="Staff.StaffID" id="StaffID" value="0" />
+                    <input type="hidden" name="Staff.InstitutionID" id="StaffInstitutionID" />
+
+                    <div class="d-flex flex-wrap gap-4 mb-5">
+                        <div>
+                            <small class="text-muted d-block">Institution</small>
+                            <span class="fw-medium" id="StaffInstitutionName"></span>
+                        </div>
+                        <div>
+                            <small class="text-muted d-block">Staff Code</small>
+                            <span class="fw-medium" id="StaffCodePreview">Generated on save</span>
+                        </div>
+                    </div>
+
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="form-floating form-floating-outline">
+                                <select name="Staff.UserRoleID" id="FormUserRoleID" class="form-select">
+                                    <option value="">Select Access Level</option>
+                                    @foreach (var level in Model.AccessLevels)
+                                    {
+                                        <option value="@level.UserRoleID">@level.RoleName</option>
+                                    }
+                                </select>
+                                <label for="FormUserRoleID">Access Level</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-floating form-floating-outline">
+                                <select name="Staff.StaffRoleID" id="FormStaffRoleID" class="form-select">
+                                    <option value="">Select Staff Role</option>
+                                </select>
+                                <label for="FormStaffRoleID">Staff Role</label>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="form-floating form-floating-outline">
+                                <input type="text" name="Staff.FirstName" id="FirstName" class="form-control" maxlength="100" placeholder="First Name" />
+                                <label for="FirstName">First Name</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-floating form-floating-outline">
+                                <input type="text" name="Staff.MiddleName" id="MiddleName" class="form-control" maxlength="100" placeholder="Middle Name" />
+                                <label for="MiddleName">Middle Name (optional)</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-floating form-floating-outline">
+                                <input type="text" name="Staff.LastName" id="LastName" class="form-control" maxlength="100" placeholder="Last Name" />
+                                <label for="LastName">Last Name</label>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-floating form-floating-outline">
+                                <select name="Staff.Gender" id="Gender" class="form-select">
+                                    <option value="">Select Gender</option>
+                                    <option value="1">Male</option>
+                                    <option value="2">Female</option>
+                                    <option value="3">Other</option>
+                                </select>
+                                <label for="Gender">Gender</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-floating form-floating-outline">
+                                <input type="text" name="Staff.DOB" id="DOB" class="form-control" placeholder="YYYY-MM-DD" />
+                                <label for="DOB">Date of Birth</label>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-floating form-floating-outline">
+                                <input type="text" name="Staff.MobileNo" id="MobileNo" class="form-control" maxlength="50" placeholder="Mobile No" />
+                                <label for="MobileNo">Mobile No</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-floating form-floating-outline">
+                                <input type="email" name="Staff.EmailID" id="EmailID" class="form-control" maxlength="200" placeholder="Email ID" />
+                                <label for="EmailID">Email ID</label>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-floating form-floating-outline">
+                                <select name="Staff.PayrollCampusID" id="PayrollCampusID" class="form-select">
+                                    <option value="">Select Campus</option>
+                                </select>
+                                <label for="PayrollCampusID">Payroll Campus</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-floating form-floating-outline">
+                                <input type="text" name="Staff.StaffReferenceCode" id="StaffReferenceCode" class="form-control" maxlength="50" placeholder="Reference Code" />
+                                <label for="StaffReferenceCode">Staff Reference Code (optional)</label>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-floating form-floating-outline">
+                                <input type="text" name="Staff.Qualification" id="Qualification" class="form-control" maxlength="200" placeholder="Qualification" />
+                                <label for="Qualification">Qualification</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-floating form-floating-outline">
+                                <input type="number" name="Staff.NoOfYearsExperience" id="NoOfYearsExperience" class="form-control" min="0" max="80" step="0.5" placeholder="Experience" />
+                                <label for="NoOfYearsExperience">Years of Experience</label>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="form-floating form-floating-outline">
+                                <textarea name="Staff.Address" id="Address" class="form-control" style="height:90px" maxlength="500" placeholder="Address"></textarea>
+                                <label for="Address">Address</label>
+                            </div>
+                        </div>
+
+                        <div class="col-12 d-none" id="StaffActiveWrap">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" name="Staff.IsActive" id="StaffIsActive" value="true" checked />
+                                <label class="form-check-label" for="StaffIsActive">Active</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="StaffSaveBtn">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Manage campuses -->
+<div class="modal fade" id="staffCampusModal" tabindex="-1" aria-labelledby="staffCampusModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-bottom">
+                <div>
+                    <h5 class="modal-title" id="staffCampusModalLabel">Manage Campuses</h5>
+                    <small class="text-muted" id="staffCampusModalStaff"></small>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="CampusStaffID" />
+                <p class="text-muted small mb-3">Campuses this staff member works at.</p>
+                <div id="staffCampusList" class="d-flex flex-column gap-2"></div>
+            </div>
+            <div class="modal-footer border-top">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveStaffCampuses()">Save</button>
+            </div>
+        </div>
+    </div>
+</div>

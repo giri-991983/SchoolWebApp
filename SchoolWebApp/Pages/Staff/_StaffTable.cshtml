@@ -1,0 +1,63 @@
+@model List<SchoolWebApp.Pages.Staff.IndexModel.Row>
+
+<table id="StaffTable" class="table">
+    <thead>
+        <tr>
+            <th>S.No</th>
+            <th>Staff Code</th>
+            <th>Staff Name</th>
+            <th>Gender</th>
+            <th>DOB</th>
+            <th>Role</th>
+            <th>Mobile No</th>
+            <th>Email ID</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @for (int i = 0; i < Model.Count; i++)
+        {
+            var s = Model[i];
+            <tr data-id="@s.StaffID">
+                <td>@(i + 1)</td>
+                <td class="fw-medium">@s.StaffCode</td>
+                <td>
+                    <span class="staff-name-@s.StaffID">@s.FullName</span>
+                    @if (!s.IsActive)
+                    {
+                        <span class="badge bg-label-danger sc-status ms-1">Inactive</span>
+                    }
+                    @if (!string.IsNullOrEmpty(s.PayrollCampus))
+                    {
+                        <small class="d-block text-muted">@s.PayrollCampus</small>
+                    }
+                </td>
+                <td>@SchoolWebApp.Models.StaffDetails.GenderName(s.Gender)</td>
+                <td data-order="@(s.DOB?.ToString("yyyy-MM-dd"))">@(s.DOB?.ToString("dd MMM yyyy") ?? "-")</td>
+                <td>
+                    @(s.StaffRole ?? "-")
+                    @if (!string.IsNullOrEmpty(s.AccessLevel))
+                    {
+                        <small class="d-block text-muted">@s.AccessLevel</small>
+                    }
+                </td>
+                <td>@(string.IsNullOrEmpty(s.MobileNo) ? "-" : s.MobileNo)</td>
+                <td>@(string.IsNullOrEmpty(s.EmailID) ? "-" : s.EmailID)</td>
+                <td class="text-nowrap">
+                    <button type="button" class="btn btn-sm btn-icon" title="Edit" aria-label="Edit @s.FullName" onclick="editStaff(@s.StaffID)">
+                        <i class="ri-edit-box-line ri-20px"></i>
+                    </button>
+                    <button type="button" class="btn btn-sm btn-icon" title="Manage campuses" aria-label="Manage campuses for @s.FullName" onclick="manageStaffCampuses(@s.StaffID)">
+                        <i class="ri-building-2-line ri-20px"></i>
+                    </button>
+                    @if (!s.HasLogin)
+                    {
+                        <button type="button" class="btn btn-sm btn-icon text-warning" title="No sign-in yet. Create sign-in" aria-label="Create sign-in for @s.FullName" onclick="createStaffLogin(@s.StaffID)">
+                            <i class="ri-key-2-line ri-20px"></i>
+                        </button>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

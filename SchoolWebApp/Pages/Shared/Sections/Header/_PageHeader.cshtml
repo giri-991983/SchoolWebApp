@@ -9,6 +9,7 @@
         var p when p.StartsWith("/MasterPages/") => "Master data",
         "/Institution/Index" or "/Zone/Index" or "/Campus/Index" or "/CampusBoardingType/Index" => "Organisation",
         "/Class/Index" or "/ClassRoom/Index" or "/Course/Index" or "/CourseBatch/Index" => "Academics",
+        var p when p.StartsWith("/Staff/") => "Staff management",
         _ => null
     };
 }
