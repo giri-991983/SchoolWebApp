@@ -2,36 +2,59 @@
     TempData.Keep();
     string currentPage = Convert.ToString(ViewContext.RouteData.Values["page"]) ?? "";
 
-    // (page, label, icon)
-    var organisation = new (string Page, string Label, string Icon)[]
+    string displayName = User.FindFirst(System.Security.Claims.ClaimTypes.Name)?.Value ?? "Admin";
+    string? email = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value;
+    string initials = string.Concat(displayName
+        .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+        .Take(2)
+        .Select(part => char.ToUpperInvariant(part[0])));
+    if (string.IsNullOrEmpty(initials)) { initials = "A"; }
+
+    // Top-level sections: (header, items (page, label, icon))
+    var sections = new (string Header, (string Page, string Label, string Icon)[] Items)[]
     {
-        ("/Institution/Index", "Institutions", "ri-government-line"),
-        ("/Zone/Index", "Zones", "ri-map-2-line"),
-        ("/Campus/Index", "Campuses", "ri-school-line"),
+        ("Organisation", new[]
+        {
+            ("/Institution/Index", "Institutions", "ri-government-line"),
+            ("/Zone/Index", "Zones", "ri-map-2-line"),
+            ("/Campus/Index", "Campuses", "ri-school-line"),
+        }),
+        ("Academics", new[]
+        {
+            ("/Class/Index", "Classes", "ri-book-2-line"),
+            ("/ClassRoom/Index", "Class rooms", "ri-door-open-line"),
+            ("/Course/Index", "Courses", "ri-book-open-line"),
+            ("/CourseBatch/Index", "Course batches", "ri-group-line"),
+        }),
     };
-    var academics = new (string Page, string Label, string Icon)[]
+
+    // Master data, split into small collapsible groups: (label, icon, items (page, label))
+    var masterGroups = new (string Label, string Icon, (string Page, string Label)[] Items)[]
     {
-        ("/Class/Index", "Classes", "ri-book-2-line"),
-        ("/ClassRoom/Index", "Class rooms", "ri-door-open-line"),
-        ("/Course/Index", "Courses", "ri-book-open-line"),
-        ("/CourseBatch/Index", "Course batches", "ri-group-line"),
+        ("Academic setup", "ri-graduation-cap-line", new[]
+        {
+            ("/MasterPages/AcademicYears/Index", "Academic years"),
+            ("/MasterPages/Boards/Index", "Boards"),
+            ("/MasterPages/CampusType/Index", "Campus types"),
+            ("/MasterPages/BoardingTypes/Index", "Boarding types"),
+        }),
+        ("Locations", "ri-map-pin-line", new[]
+        {
+            ("/MasterPages/Country/Index", "Countries"),
+            ("/MasterPages/State/Index", "States"),
+            ("/MasterPages/City/Index", "Cities"),
+        }),
+        ("Finance", "ri-wallet-3-line", new[]
+        {
+            ("/MasterPages/FeePaymentMode/Index", "Fee payment modes"),
+        }),
     };
-    var masters = new (string Page, string Label, string Icon)[]
-    {
-        ("/MasterPages/AcademicYears/Index", "Academic years", "ri-calendar-2-line"),
-        ("/MasterPages/Boards/Index", "Boards", "ri-organization-chart"),
-        ("/MasterPages/BoardingTypes/Index", "Boarding types", "ri-home-smile-line"),
-        ("/MasterPages/CampusType/Index", "Campus types", "ri-building-line"),
-        ("/MasterPages/Country/Index", "Countries", "ri-global-line"),
-        ("/MasterPages/State/Index", "States", "ri-map-pin-2-line"),
-        ("/MasterPages/City/Index", "Cities", "ri-map-pin-line"),
-        ("/MasterPages/FeePaymentMode/Index", "Fee payment modes", "ri-money-rupee-circle-line"),
-    };
-    bool mastersOpen = currentPage.StartsWith("/MasterPages/", StringComparison.OrdinalIgnoreCase);
+
+    bool IsActive(string page) => string.Equals(currentPage, page, StringComparison.OrdinalIgnoreCase);
 }
 
 <!-- Menu -->
-<aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme sc-menu">
+<aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme sc-menu" aria-label="Main navigation">
 
     <div class="app-brand demo sc-brand">
         <a asp-page="/Index" class="app-brand-link">
@@ -51,60 +74,68 @@
 
     <ul class="menu-inner py-1">
 
-        <li class='menu-item@(currentPage == "/Index" ? " active" : "")'>
+        <li class='menu-item@(IsActive("/Index") ? " active" : "")'>
             <a asp-page="/Index" class="menu-link">
                 <i class="menu-icon tf-icons ri-dashboard-3-line"></i>
                 <div>Dashboard</div>
             </a>
         </li>
 
-        <li class="menu-header"><span class="menu-header-text">Organisation</span></li>
-        @foreach (var item in organisation)
+        @foreach (var block in sections)
         {
-            <li class='menu-item@(currentPage == item.Page ? " active" : "")'>
-                <a asp-page="@item.Page" class="menu-link">
-                    <i class="menu-icon tf-icons @item.Icon"></i>
-                    <div>@item.Label</div>
-                </a>
-            </li>
+            <li class="menu-header"><span class="menu-header-text">@block.Header</span></li>
+            @foreach (var item in block.Items)
+            {
+                <li class='menu-item@(IsActive(item.Page) ? " active" : "")'>
+                    <a asp-page="@item.Page" class="menu-link">
+                        <i class="menu-icon tf-icons @item.Icon"></i>
+                        <div>@item.Label</div>
+                    </a>
+                </li>
+            }
         }
 
-        <li class="menu-header"><span class="menu-header-text">Academics</span></li>
-        @foreach (var item in academics)
+        <li class="menu-header"><span class="menu-header-text">Master data</span></li>
+        @foreach (var group in masterGroups)
         {
-            <li class='menu-item@(currentPage == item.Page ? " active" : "")'>
-                <a asp-page="@item.Page" class="menu-link">
-                    <i class="menu-icon tf-icons @item.Icon"></i>
-                    <div>@item.Label</div>
+            bool groupOpen = group.Items.Any(i => IsActive(i.Page));
+            <li class='menu-item@(groupOpen ? " active open" : "")'>
+                <a href="javascript:void(0);" class="menu-link menu-toggle">
+                    <i class="menu-icon tf-icons @group.Icon"></i>
+                    <div>@group.Label</div>
+                    <span class="sc-menu-count ms-auto">@group.Items.Length</span>
                 </a>
+                <ul class="menu-sub">
+                    @foreach (var item in group.Items)
+                    {
+                        <li class='menu-item@(IsActive(item.Page) ? " active" : "")'>
+                            <a asp-page="@item.Page" class="menu-link">
+                                <div>@item.Label</div>
+                            </a>
+                        </li>
+                    }
+                </ul>
             </li>
         }
-
-        <li class="menu-header"><span class="menu-header-text">Settings</span></li>
-        <li class='menu-item@(mastersOpen ? " active open" : "")'>
-            <a href="javascript:void(0);" class="menu-link menu-toggle">
-                <i class="menu-icon tf-icons ri-settings-4-line"></i>
-                <div>Master data</div>
-            </a>
-            <ul class="menu-sub">
-                @foreach (var item in masters)
-                {
-                    <li class='menu-item@(currentPage == item.Page ? " active" : "")'>
-                        <a asp-page="@item.Page" class="menu-link">
-                            <div>@item.Label</div>
-                        </a>
-                    </li>
-                }
-            </ul>
-        </li>
     </ul>
 
+    <!-- Signed-in user -->
     <div class="sc-menu-footer">
-        <form method="post" asp-page="/Account/Logout">
-            <button type="submit" class="btn sc-signout w-100">
-                <i class="ri-logout-box-r-line me-2"></i><span>Sign out</span>
-            </button>
-        </form>
+        <div class="sc-menu-user">
+            <span class="sc-avatar" aria-hidden="true">@initials</span>
+            <div class="sc-menu-user-text">
+                <span class="sc-menu-user-name">@displayName</span>
+                @if (!string.IsNullOrEmpty(email))
+                {
+                    <small class="sc-menu-user-email">@email</small>
+                }
+            </div>
+            <form method="post" asp-page="/Account/Logout" class="ms-auto">
+                <button type="submit" class="btn btn-icon sc-signout" title="Sign out" aria-label="Sign out">
+                    <i class="ri-logout-box-r-line"></i>
+                </button>
+            </form>
+        </div>
     </div>
 </aside>
 <!-- / Menu -->

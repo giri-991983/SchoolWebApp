@@ -34,6 +34,7 @@
         group = prev ? prev.textContent.trim() : '';
       }
       var icon = link.querySelector('.menu-icon');
+      if (!icon && parentItem) icon = parentItem.parentElement.querySelector(':scope > .menu-link > .menu-icon');
       pages.push({ label: label, group: group, href: href, icon: icon ? icon.className.replace('menu-icon', '').trim() : 'ri-file-list-3-line' });
     });
 
