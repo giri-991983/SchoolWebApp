@@ -12,3 +12,21 @@
   <script src="~/vendor/js/template-customizer.dist.js" asp-append-version="true"></script>
   <script src="~/js/config.dist.js" asp-append-version="true"></script>
 </environment>
+
+@* The template customizer re-adds the theme's core/theme CSS at the end of <head>.
+   Keep the SConnect stylesheet after them so its styles always win. *@
+<script>
+  (function () {
+    var head = document.head;
+    function keepLast() {
+      var link = head.querySelector('link[href*="css/sconnect.css"]');
+      if (link && head.lastElementChild !== link) {
+        var after = link.nextElementSibling;
+        while (after && !(after.tagName === 'LINK' && after.rel === 'stylesheet')) after = after.nextElementSibling;
+        if (after) head.appendChild(link);
+      }
+    }
+    keepLast();
+    new MutationObserver(keepLast).observe(head, { childList: true });
+  })();
+</script>
