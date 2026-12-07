@@ -27,6 +27,13 @@ namespace SchoolWebApp.Data
         public DbSet<MasterCourse> MasterCourses { get; set; }
         public DbSet<FeePaymentModes> FeePaymentModes { get; set; }
 
+        // Staff management (tables shared with GRRITSchoolPortal)
+        public DbSet<UserRoles> UserRoles { get; set; }
+        public DbSet<StaffRoles> StaffRoles { get; set; }
+        public DbSet<StaffCodeSetting> StaffCodeSettings { get; set; }
+        public DbSet<StaffDetails> StaffDetails { get; set; }
+        public DbSet<StaffToCampus> StaffToCampuses { get; set; }
+
 
     }
 }

@@ -1,0 +1,43 @@
+@model List<SchoolWebApp.Pages.Staff.RolesModel.Row>
+
+<table id="StaffRoleTable" class="table">
+    <thead>
+        <tr>
+            <th>S.No</th>
+            <th>Role Name</th>
+            <th>Access Level</th>
+            <th>Code Prefix</th>
+            <th>Staff</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @for (int i = 0; i < Model.Count; i++)
+        {
+            var row = Model[i];
+            <tr data-id="@row.StaffRoleID">
+                <td>@(i + 1)</td>
+                <td class="fw-medium">@row.RoleName</td>
+                <td>@(string.IsNullOrEmpty(row.AccessLevel) ? "-" : row.AccessLevel)</td>
+                <td>
+                    @if (string.IsNullOrEmpty(row.Prefix))
+                    {
+                        <a asp-page="/Staff/CodeSettings" class="badge bg-label-warning" title="Set a prefix before adding staff to this role">Not set</a>
+                    }
+                    else
+                    {
+                        <span class="badge bg-label-primary">@row.Prefix</span>
+                    }
+                </td>
+                <td>@row.StaffCount</td>
+                <td>@Html.Raw(PageHelpers.GetStatusBadge(row.IsActive ? 1 : 0))</td>
+                <td class="text-nowrap">
+                    <button type="button" class="btn btn-sm btn-icon" title="Edit" aria-label="Edit @row.RoleName" onclick="editStaffRole(@row.StaffRoleID)">
+                        <i class="ri-edit-box-line ri-20px"></i>
+                    </button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
