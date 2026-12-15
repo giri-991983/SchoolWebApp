@@ -1,0 +1,145 @@
+@page
+@model SchoolWebApp.Pages.Menus.IndexModel
+@{
+    ViewData["Title"] = "Manage Web Menus";
+    ViewData["Subtitle"] = "Menu pages inside each module";
+    ViewData["Icon"] = "ri-menu-line";
+}
+
+@section VendorStyles
+{
+    <link rel="stylesheet" href="~/vendor/libs/datatables-bs5/datatables.bootstrap5.dist.css">
+    <link rel="stylesheet" href="~/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.dist.css">
+    <link rel="stylesheet" href="~/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.dist.css">
+    <link rel="stylesheet" href="~/vendor/libs/sweetalert2/sweetalert2.dist.css" />
+    <link rel="stylesheet" href="~/vendor/libs/&#64;form-validation/form-validation.dist.css" />
+}
+
+@section VendorScripts {
+    <script src="~/vendor/libs/moment/moment.dist.js"></script>
+    <script src="~/vendor/libs/datatables-bs5/datatables-bootstrap5.dist.js"></script>
+    <script src="~/vendor/libs/sweetalert2/sweetalert2.dist.js"></script>
+    <script src="~/vendor/libs/&#64;form-validation/popular.dist.js"></script>
+    <script src="~/vendor/libs/&#64;form-validation/bootstrap5.dist.js"></script>
+    <script src="~/vendor/libs/&#64;form-validation/auto-focus.dist.js"></script>
+}
+
+@section PageScripts
+{
+    <script src="~/code_js/staffcommon.js"></script>
+    <script src="~/code_js/managewebmenus.js"></script>
+}
+
+@Html.AntiForgeryToken()
+
+<div class="card">
+    <div class="card-datatable table-responsive">
+        <div class="container-fluid sc-filter-bar">
+            <form id="menuFilterForm">
+                <div class="row g-3 align-items-center">
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <select name="FilterModuleID" id="FilterModuleID" class="form-select">
+                                <option value="0">All modules</option>
+                                @foreach (var m in Model.Modules)
+                                {
+                                    <option value="@m.ModuleID" selected="@(m.ModuleID == Model.ModuleId)">@m.ModuleName</option>
+                                }
+                            </select>
+                            <label for="FilterModuleID">Module</label>
+                        </div>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-center">
+                        <button type="submit" class="btn btn-primary w-100 sc-filter-btn"><i class="ri-search-line me-1"></i>Get</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div id="MenusContainer"></div>
+    </div>
+</div>
+
+<datalist id="GroupNameList">
+    @foreach (var g in Model.GroupNames)
+    {
+        <option value="@g"></option>
+    }
+</datalist>
+
+<!-- Add / edit menu -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="menuOffcanvas" aria-labelledby="menuOffcanvasLabel">
+    <div class="offcanvas-header border-bottom">
+        <h5 class="offcanvas-title" id="menuOffcanvasLabel">Add Menu</h5>
+        <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body mx-0 flex-grow-0">
+        <form id="menuForm" autocomplete="off">
+            <input type="hidden" name="WebMenuID" id="WebMenuID" value="0" />
+
+            <div class="form-floating form-floating-outline mb-5">
+                <select name="ModuleID" id="ModuleID" class="form-select">
+                    <option value="">Select Module</option>
+                    @foreach (var m in Model.Modules)
+                    {
+                        <option value="@m.ModuleID">@m.ModuleName</option>
+                    }
+                </select>
+                <label for="ModuleID">Module</label>
+            </div>
+            <div class="form-floating form-floating-outline mb-5">
+                <input type="text" name="GroupName" id="GroupName" class="form-control" maxlength="100" list="GroupNameList" placeholder="Group Name" />
+                <label for="GroupName">Group Name (e.g. School Layout)</label>
+            </div>
+            <div class="form-floating form-floating-outline mb-5">
+                <input type="text" name="PageTitle" id="PageTitle" class="form-control" maxlength="100" placeholder="Page Title" />
+                <label for="PageTitle">Page Title</label>
+            </div>
+            <div class="form-floating form-floating-outline mb-5">
+                <input type="text" name="PageUrl" id="PageUrl" class="form-control" placeholder="Page URL" />
+                <label for="PageUrl">Page URL (e.g. /Organisation/CampusIndex)</label>
+            </div>
+            <div class="row g-4 mb-5">
+                <div class="col-6">
+                    <div class="form-floating form-floating-outline">
+                        <input type="text" name="Controller" id="Controller" class="form-control" placeholder="Controller" />
+                        <label for="Controller">Controller</label>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="form-floating form-floating-outline">
+                        <input type="text" name="Action" id="Action" class="form-control" placeholder="Action" />
+                        <label for="Action">Action</label>
+                    </div>
+                </div>
+            </div>
+            <div class="form-floating form-floating-outline mb-5">
+                <input type="text" name="IconUrl" id="IconUrl" class="form-control" placeholder="Icon" />
+                <label for="IconUrl">Icon (e.g. menu-icon tf-icons ri-school-line)</label>
+            </div>
+            <div class="form-floating form-floating-outline mb-5">
+                <input type="text" name="ImageUrl" id="ImageUrl" class="form-control" placeholder="Image URL" />
+                <label for="ImageUrl">Image URL</label>
+            </div>
+            <div class="form-floating form-floating-outline mb-5">
+                <textarea name="PageDescription" id="PageDescription" class="form-control h-px-75" placeholder="Description"></textarea>
+                <label for="PageDescription">Page Description</label>
+            </div>
+            <div class="form-floating form-floating-outline mb-5">
+                <input type="text" name="PageKeywords" id="PageKeywords" class="form-control" placeholder="Keywords" />
+                <label for="PageKeywords">Page Keywords</label>
+            </div>
+            <div class="form-floating form-floating-outline mb-5">
+                <input type="number" name="SNo" id="SNo" class="form-control" min="0" placeholder="Order" />
+                <label for="SNo">Order in group (S.No, blank = last)</label>
+            </div>
+
+            <div class="form-check form-switch mb-5 d-none" id="MenuActiveWrap">
+                <input class="form-check-input" type="checkbox" name="isActive" id="MenuIsActive" value="true" checked />
+                <label class="form-check-label" for="MenuIsActive">Active</label>
+            </div>
+
+            <button type="submit" class="btn btn-primary me-3">Save</button>
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="offcanvas">Cancel</button>
+        </form>
+    </div>
+</div>

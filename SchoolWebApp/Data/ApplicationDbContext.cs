@@ -34,6 +34,11 @@ namespace SchoolWebApp.Data
         public DbSet<StaffDetails> StaffDetails { get; set; }
         public DbSet<StaffToCampus> StaffToCampuses { get; set; }
 
+        // Modules and menus (tables shared with GRRITSchoolPortal)
+        public DbSet<Module> Modules { get; set; }
+        public DbSet<WebMenu> WebMenus { get; set; }
+        public DbSet<WebMenuToUserRole> WebMenusToUserRoles { get; set; }
+
 
     }
 }

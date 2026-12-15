@@ -1,0 +1,46 @@
+@model List<SchoolWebApp.Pages.Menus.IndexModel.Row>
+
+<table id="MenuTable" class="table">
+    <thead>
+        <tr>
+            <th>Module</th>
+            <th>Group</th>
+            <th>S.No</th>
+            <th>Page Title</th>
+            <th>Page URL</th>
+            <th>Controller / Action</th>
+            <th>Roles</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var row in Model)
+        {
+            var w = row.Menu;
+            <tr data-id="@w.WebMenuID">
+                <td>@(string.IsNullOrEmpty(row.ModuleName) ? "-" : row.ModuleName)</td>
+                <td>@(w.GroupName ?? "-")</td>
+                <td>@w.SNo</td>
+                <td class="fw-medium">
+                    @if (!string.IsNullOrEmpty(w.IconUrl))
+                    {
+                        <i class="@w.IconUrl me-1"></i>
+                    }
+                    @w.PageTitle
+                </td>
+                <td>@(w.PageUrl ?? "-")</td>
+                <td>@(string.IsNullOrEmpty(w.Controller) && string.IsNullOrEmpty(w.Action) ? "-" : $"{w.Controller} / {w.Action}")</td>
+                <td>
+                    <a asp-page="/Menus/Roles" class="badge @(row.RoleCount == 0 ? "bg-label-warning" : "bg-label-primary")" title="Roles that can see this menu">@row.RoleCount</a>
+                </td>
+                <td>@Html.Raw(PageHelpers.GetStatusBadge(w.IsActive == true ? 1 : 0))</td>
+                <td class="text-nowrap">
+                    <button type="button" class="btn btn-sm btn-icon" title="Edit" aria-label="Edit @w.PageTitle" onclick="editMenu(@w.WebMenuID)">
+                        <i class="ri-edit-box-line ri-20px"></i>
+                    </button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,33 @@
+@model List<SchoolWebApp.Pages.Menus.RolesModel.Row>
+
+<table id="MenuRoleTable" class="table">
+    <thead>
+        <tr>
+            <th>Access Level</th>
+            <th>Module</th>
+            <th>Group</th>
+            <th>Page Title</th>
+            <th>Page URL</th>
+            <th>Menu Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var row in Model)
+        {
+            <tr data-id="@row.WebMenusToUserRoleID">
+                <td class="fw-medium">@(string.IsNullOrEmpty(row.AccessLevel) ? "-" : row.AccessLevel)</td>
+                <td>@(string.IsNullOrEmpty(row.ModuleName) ? "-" : row.ModuleName)</td>
+                <td>@(row.GroupName ?? "-")</td>
+                <td>@row.PageTitle</td>
+                <td>@(row.PageUrl ?? "-")</td>
+                <td>@Html.Raw(PageHelpers.GetStatusBadge(row.IsActive ? 1 : 0))</td>
+                <td class="text-nowrap">
+                    <button type="button" class="btn btn-sm btn-icon" title="Remove access" aria-label="Remove @row.PageTitle from @row.AccessLevel" onclick="removeMenuRole(@row.WebMenusToUserRoleID)">
+                        <i class="ri-delete-bin-7-line ri-20px"></i>
+                    </button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
