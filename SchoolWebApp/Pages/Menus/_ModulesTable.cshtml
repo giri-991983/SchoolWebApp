@@ -1,0 +1,42 @@
+@model List<SchoolWebApp.Pages.Menus.ModulesModel.Row>
+
+<table id="ModuleTable" class="table">
+    <thead>
+        <tr>
+            <th>S.No</th>
+            <th>Module Name</th>
+            <th>Display Name</th>
+            <th>Home URL</th>
+            <th>App Key</th>
+            <th>Scope</th>
+            <th>Menus</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var row in Model)
+        {
+            var m = row.Module;
+            <tr data-id="@m.ModuleID">
+                <td>@m.SNo</td>
+                <td class="fw-medium">
+                    @if (!string.IsNullOrEmpty(m.IconUrl))
+                    {
+                        <i class="@m.IconUrl me-1"></i>
+                    }
+                    @m.ModuleName
+                </td>
+                <td>@(m.DisplayName ?? "-")</td>
+                <td>@(m.HomeUrl ?? "-")</td>
+                <td>@(m.AppKey ?? "-")</td>
+                <td>@(m.Scope ?? "-")</td>
+                <td><a asp-page="/Menus/Index" asp-route-moduleId="@m.ModuleID">@row.MenuCount</a></td>
+                <td class="text-nowrap">
+                    <button type="button" class="btn btn-sm btn-icon" title="Edit" aria-label="Edit @m.ModuleName" onclick="editModule(@m.ModuleID)">
+                        <i class="ri-edit-box-line ri-20px"></i>
+                    </button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

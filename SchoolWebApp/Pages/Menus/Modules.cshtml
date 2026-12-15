@@ -1,0 +1,94 @@
+@page
+@model SchoolWebApp.Pages.Menus.ModulesModel
+@{
+    ViewData["Title"] = "Manage Modules";
+    ViewData["Subtitle"] = "App modules that group the web menus";
+    ViewData["Icon"] = "ri-apps-2-line";
+}
+
+@section VendorStyles
+{
+    <link rel="stylesheet" href="~/vendor/libs/datatables-bs5/datatables.bootstrap5.dist.css">
+    <link rel="stylesheet" href="~/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.dist.css">
+    <link rel="stylesheet" href="~/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.dist.css">
+    <link rel="stylesheet" href="~/vendor/libs/sweetalert2/sweetalert2.dist.css" />
+    <link rel="stylesheet" href="~/vendor/libs/&#64;form-validation/form-validation.dist.css" />
+}
+
+@section VendorScripts {
+    <script src="~/vendor/libs/moment/moment.dist.js"></script>
+    <script src="~/vendor/libs/datatables-bs5/datatables-bootstrap5.dist.js"></script>
+    <script src="~/vendor/libs/sweetalert2/sweetalert2.dist.js"></script>
+    <script src="~/vendor/libs/&#64;form-validation/popular.dist.js"></script>
+    <script src="~/vendor/libs/&#64;form-validation/bootstrap5.dist.js"></script>
+    <script src="~/vendor/libs/&#64;form-validation/auto-focus.dist.js"></script>
+}
+
+@section PageScripts
+{
+    <script src="~/code_js/staffcommon.js"></script>
+    <script src="~/code_js/managemodules.js"></script>
+}
+
+@Html.AntiForgeryToken()
+
+<div class="card">
+    <div class="card-datatable table-responsive">
+        <div id="ModulesContainer"></div>
+    </div>
+</div>
+
+<!-- Add / edit module -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="moduleOffcanvas" aria-labelledby="moduleOffcanvasLabel">
+    <div class="offcanvas-header border-bottom">
+        <h5 class="offcanvas-title" id="moduleOffcanvasLabel">Add Module</h5>
+        <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body mx-0 flex-grow-0">
+        <form id="moduleForm" autocomplete="off">
+            <input type="hidden" name="ModuleID" id="ModuleID" value="0" />
+
+            <div class="form-floating form-floating-outline mb-5">
+                <input type="text" name="ModuleName" id="ModuleName" class="form-control" maxlength="100" placeholder="Module Name" />
+                <label for="ModuleName">Module Name</label>
+            </div>
+            <div class="form-floating form-floating-outline mb-5">
+                <input type="text" name="DisplayName" id="DisplayName" class="form-control" maxlength="100" placeholder="Display Name" />
+                <label for="DisplayName">Display Name</label>
+            </div>
+            <div class="form-floating form-floating-outline mb-5">
+                <textarea name="Description" id="Description" class="form-control h-px-75" maxlength="500" placeholder="Description"></textarea>
+                <label for="Description">Description</label>
+            </div>
+            <div class="form-floating form-floating-outline mb-5">
+                <input type="text" name="IconUrl" id="IconUrl" class="form-control" placeholder="Icon class" />
+                <label for="IconUrl">Icon (e.g. ri-settings-4-line)</label>
+            </div>
+            <div class="form-floating form-floating-outline mb-5">
+                <input type="text" name="HomeUrl" id="HomeUrl" class="form-control" placeholder="Home URL" />
+                <label for="HomeUrl">Home URL (e.g. /Home/Setup)</label>
+            </div>
+            <div class="row g-4 mb-5">
+                <div class="col-6">
+                    <div class="form-floating form-floating-outline">
+                        <input type="text" name="AppKey" id="AppKey" class="form-control" maxlength="50" placeholder="App Key" value="Main" />
+                        <label for="AppKey">App Key</label>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="form-floating form-floating-outline">
+                        <input type="number" name="SNo" id="SNo" class="form-control" min="0" placeholder="Order" />
+                        <label for="SNo">Order (S.No)</label>
+                    </div>
+                </div>
+            </div>
+            <div class="form-floating form-floating-outline mb-5">
+                <input type="text" name="Scope" id="Scope" class="form-control" maxlength="50" placeholder="Scope" />
+                <label for="Scope">Scope (e.g. Institution)</label>
+            </div>
+
+            <button type="submit" class="btn btn-primary me-3">Save</button>
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="offcanvas">Cancel</button>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,118 @@
+@page
+@model SchoolWebApp.Pages.Menus.RolesModel
+@{
+    ViewData["Title"] = "Menu Access";
+    ViewData["Subtitle"] = "Which access levels can see each web menu";
+    ViewData["Icon"] = "ri-lock-2-line";
+}
+
+@section VendorStyles
+{
+    <link rel="stylesheet" href="~/vendor/libs/datatables-bs5/datatables.bootstrap5.dist.css">
+    <link rel="stylesheet" href="~/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.dist.css">
+    <link rel="stylesheet" href="~/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.dist.css">
+    <link rel="stylesheet" href="~/vendor/libs/sweetalert2/sweetalert2.dist.css" />
+    <link rel="stylesheet" href="~/vendor/libs/&#64;form-validation/form-validation.dist.css" />
+}
+
+@section VendorScripts {
+    <script src="~/vendor/libs/moment/moment.dist.js"></script>
+    <script src="~/vendor/libs/datatables-bs5/datatables-bootstrap5.dist.js"></script>
+    <script src="~/vendor/libs/sweetalert2/sweetalert2.dist.js"></script>
+    <script src="~/vendor/libs/&#64;form-validation/popular.dist.js"></script>
+    <script src="~/vendor/libs/&#64;form-validation/bootstrap5.dist.js"></script>
+    <script src="~/vendor/libs/&#64;form-validation/auto-focus.dist.js"></script>
+}
+
+@section PageScripts
+{
+    <script src="~/code_js/staffcommon.js"></script>
+    <script src="~/code_js/managemenuroles.js"></script>
+}
+
+@Html.AntiForgeryToken()
+
+<div class="card">
+    <div class="card-datatable table-responsive">
+        <div class="container-fluid sc-filter-bar">
+            <form id="menuRoleFilterForm">
+                <div class="row g-3 align-items-center">
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <select name="FilterUserRoleID" id="FilterUserRoleID" class="form-select">
+                                <option value="0">All access levels</option>
+                                @foreach (var level in Model.AccessLevels)
+                                {
+                                    <option value="@level.UserRoleID">@level.RoleName</option>
+                                }
+                            </select>
+                            <label for="FilterUserRoleID">Access Level</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-floating form-floating-outline">
+                            <select name="FilterModuleID" id="FilterModuleID" class="form-select">
+                                <option value="0">All modules</option>
+                                @foreach (var m in Model.Modules)
+                                {
+                                    <option value="@m.ModuleID">@m.ModuleName</option>
+                                }
+                            </select>
+                            <label for="FilterModuleID">Module</label>
+                        </div>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-center">
+                        <button type="submit" class="btn btn-primary w-100 sc-filter-btn"><i class="ri-search-line me-1"></i>Get</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div id="MenuRolesContainer"></div>
+    </div>
+</div>
+
+<!-- Give an access level menus -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="menuRoleOffcanvas" aria-labelledby="menuRoleOffcanvasLabel">
+    <div class="offcanvas-header border-bottom">
+        <h5 class="offcanvas-title" id="menuRoleOffcanvasLabel">Assign Menus</h5>
+        <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body mx-0 flex-grow-0">
+        <form id="menuRoleForm" autocomplete="off">
+            <div class="form-floating form-floating-outline mb-5">
+                <select name="userRoleId" id="AssignUserRoleID" class="form-select">
+                    <option value="">Select Access Level</option>
+                    @foreach (var level in Model.AccessLevels)
+                    {
+                        <option value="@level.UserRoleID">@level.RoleName</option>
+                    }
+                </select>
+                <label for="AssignUserRoleID">Access Level</label>
+            </div>
+            <div class="form-floating form-floating-outline mb-5">
+                <select id="AssignModuleID" class="form-select">
+                    <option value="0">All modules</option>
+                    @foreach (var m in Model.Modules)
+                    {
+                        <option value="@m.ModuleID">@m.ModuleName</option>
+                    }
+                </select>
+                <label for="AssignModuleID">Module</label>
+            </div>
+
+            <div class="mb-2 d-flex justify-content-between align-items-center">
+                <span class="fw-medium">Menus</span>
+                <div class="form-check mb-0">
+                    <input class="form-check-input" type="checkbox" id="AssignSelectAll" />
+                    <label class="form-check-label" for="AssignSelectAll">Select all</label>
+                </div>
+            </div>
+            <div id="AssignMenuList" class="border rounded p-3 mb-5" style="max-height: 360px; overflow-y: auto;">
+                <small class="text-muted">Select an access level to see the menus it doesn't have yet.</small>
+            </div>
+
+            <button type="submit" class="btn btn-primary me-3">Save</button>
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="offcanvas">Cancel</button>
+        </form>
+    </div>
+</div>
